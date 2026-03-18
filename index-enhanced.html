@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holographic Memory Visualizer - Enhanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .viz-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        input[type="text"], textarea {
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 1em;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .memory-display {
+            font-family: 'Courier New', monospace;
+            background: #263238;
+            color: #4CAF50;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            min-height: 120px;
+            overflow-y: auto;
+        }
+
+        .fragment {
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 20px;
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .error-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .results-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .results-list li {
+            background: #f8f9fa;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .score-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+            margin-top: 40px;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.85em;
+            margin-right: 8px;
+        }
+
+        .badge.success {
+            background: #4CAF50;
+        }
+
+        .badge.warning {
+            background: #FF9800;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 Holographic Memory Visualizer</h1>
+            <p class="subtitle">Interactive exploration of next-generation memory systems for AI agents</p>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-value" id="statMemories">0</div>
+                <div class="stat-label">Total Memories</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statFragments">0</div>
+                <div class="stat-label">Total Fragments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statAccuracy">0%</div>
+                <div class="stat-label">Reconstruction Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statQueries">0</div>
+                <div class="stat-label">Queries Performed</div>
+            </div>
+        </div>
+
+        <!-- Store Memory -->
+        <div class="card">
+            <h2>📝 Store New Memory</h2>
+            <div class="info-box">
+                <strong>💡 How it works:</strong> Memory content is converted to vector embeddings, 
+                then fragmented and distributed across multiple overlapping pieces. Each fragment 
+                contains partial information about the whole memory space.
+            </div>
+            
+            <input type="text" id="memoryId" placeholder="Memory ID (e.g., 'project-001')" />
+            <textarea id="memoryContent" placeholder="Enter memory content here..."></textarea>
+            
+            <div class="controls">
+                <button onclick="storeMemory()">💾 Store Memory</button>
+                <button class="secondary" onclick="loadSampleData()">📚 Load Sample Data</button>
+            </div>
+        </div>
+
+        <!-- Visualization -->
+        <div class="card">
+            <h2>🎨 Memory Space Visualization</h2>
+            <div class="viz-container">
+                <canvas id="memoryCanvas"></canvas>
+            </div>
+            
+            <div class="memory-display" id="memoryDisplay">
+                Memory fragments will appear here...
+            </div>
+        </div>
+
+        <!-- Query Memory -->
+        <div class="card">
+            <h2>🔍 Query Memory</h2>
+            <div class="info-box">
+                <strong>🔬 Pattern Matching:</strong> Query uses cosine similarity to find 
+                memories that match the query pattern. This demonstrates associative recall 
+                rather than exact key lookup.
+            </div>
+            
+            <input type="text" id="queryInput" placeholder="Enter search query..." />
+            
+            <div class="controls">
+                <button onclick="queryMemory()">🔍 Search</button>
+                <button class="secondary" onclick="clearResults()">🗑️ Clear Results</button>
+            </div>
+            
+            <ul class="results-list" id="queryResults"></ul>
+        </div>
+
+        <!-- Reconstruct Memory -->
+        <div class="card">
+            <h2>🧩 Reconstruct from Partial Fragments</h2>
+            <div class="info-box">
+                <strong>⚡ Holographic Property:</strong> Complete memories can be reconstructed 
+                from partial information. Test different fragment percentages to see how much 
+                information is needed for successful reconstruction.
+            </div>
+            
+            <div class="controls">
+                <button onclick="reconstructMemory(0.3)">30% Fragments</button>
+                <button onclick="reconstructMemory(0.5)">50% Fragments</button>
+                <button onclick="reconstructMemory(0.7)">70% Fragments</button>
+                <button onclick="reconstructMemory(1.0)">100% Fragments</button>
+            </div>
+            
+            <div id="reconstructionResults"></div>
+        </div>
+
+        <!-- Memory Management -->
+        <div class="card">
+            <h2>⚙️ Memory Management</h2>
+            <div class="controls">
+                <button class="secondary" onclick="exportMemory()">📤 Export to JSON</button>
+                <button class="secondary" onclick="importMemory()">📥 Import from JSON</button>
+                <button class="secondary" onclick="resetSystem()">🔄 Reset System</button>
+            </div>
+            <input type="file" id="importFile" style="display: none;" accept=".json" onchange="handleImport(event)" />
+        </div>
+
+        <footer>
+            <p>
+                Created by 首尔虾 🇰🇷🤖 | 
+                <a href="https://github.com/robertsong2019/holographic-memory-viz" target="_blank">GitHub</a> | 
+                MIT License
+            </p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                Inspired by <a href="https://github.com/NeoVertex1/nuggets" target="_blank">nuggets</a> and 
+                <a href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank">LLM Powered Autonomous Agents</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="holographic-memory.js"></script>
+    <script>
+        // Initialize holographic memory system
+        const memorySystem = new HolographicMemory({
+            vectorDimensions: 128,
+            fragmentationRate: 0.3,
+            noiseLevel: 0.05
+        });
+        
+        // Stats tracking
+        let stats = {
+            queries: 0,
+            reconstructions: 0
+        };
+        
+        // Canvas setup
+        const canvas = document.getElementById('memoryCanvas');
+        const ctx = canvas.getContext('2d');
+        const memoryDisplay = document.getElementById('memoryDisplay');
+        
+        // Set canvas size
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth * 2;
+            canvas.height = canvas.offsetHeight * 2;
+            ctx.scale(2, 2);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Visualization state
+        const visualMemories = [];
+        const connections = [];
+        
+        class VisualMemory {
+            constructor(memory, x, y) {
+                this.memory = memory;
+                this.x = x;
+                this.y = y;
+                this.targetX = x;
+                this.targetY = y;
+                this.radius = 40;
+                this.color = this.generateColor(memory.id);
+                this.fragments = memory.fragments.map((f, i) => ({
+                    ...f,
+                    angle: (i / memory.fragments.length) * Math.PI * 2,
+                    distance: 60,
+                    phase: Math.random() * Math.PI * 2
+                }));
+                this.pulsePhase = Math.random() * Math.PI * 2;
+                this.velocity = { x: 0, y: 0 };
+            }
+            
+            generateColor(id) {
+                let hash = 0;
+                for (let i = 0; i < id.length; i++) {
+                    hash = id.charCodeAt(i) + ((hash << 5) - hash);
+                }
+                return `hsl(${hash % 360}, 70%, 60%)`;
+            }
+            
+            update() {
+                // Smooth movement
+                this.x += (this.targetX - this.x) * 0.05;
+                this.y += (this.targetY - this.y) * 0.05;
+                
+                // Update fragment positions
+                this.fragments.forEach(f => {
+                    f.angle += 0.01;
+                });
+            }
+            
+            draw() {
+                const pulse = Math.sin(this.pulsePhase + Date.now() * 0.002) * 0.1 + 1;
+                
+                // Draw fragments
+                this.fragments.forEach(f => {
+                    const fx = this.x + Math.cos(f.angle) * f.distance;
+                    const fy = this.y + Math.sin(f.angle) * f.distance;
+                    
+                    // Fragment glow
+                    const gradient = ctx.createRadialGradient(fx, fy, 0, fx, fy, 20);
+                    gradient.addColorStop(0, this.color);
+                    gradient.addColorStop(1, 'transparent');
+                    
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, 15, 0, Math.PI * 2);
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                    
+                    // Fragment core
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, 8, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                    
+                    // Connection to center
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(fx, fy);
+                    ctx.strokeStyle = `${this.color}40`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                });
+                
+                // Main memory node
+                const gradient = ctx.createRadialGradient(
+                    this.x, this.y, 0,
+                    this.x, this.y, this.radius * pulse
+                );
+                gradient.addColorStop(0, this.color);
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius * pulse, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius * 0.8, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Label
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const text = this.memory.id.length > 12 
+                    ? this.memory.id.substring(0, 12) + '...' 
+                    : this.memory.id;
+                ctx.fillText(text, this.x, this.y);
+            }
+        }
+        
+        // Store memory
+        function storeMemory() {
+            const id = document.getElementById('memoryId').value.trim();
+            const content = document.getElementById('memoryContent').value.trim();
+            
+            if (!id || !content) {
+                alert('Please enter both ID and content');
+                return;
+            }
+            
+            // Store in memory system
+            const memory = memorySystem.store(id, content);
+            
+            // Add to visualization
+            const x = 100 + Math.random() * (canvas.offsetWidth - 200);
+            const y = 100 + Math.random() * (canvas.offsetHeight - 200);
+            visualMemories.push(new VisualMemory(memory, x, y));
+            
+            // Update display
+            updateStats();
+            updateMemoryDisplay();
+            
+            // Clear inputs
+            document.getElementById('memoryId').value = '';
+            document.getElementById('memoryContent').value = '';
+            
+            // Show success
+            showSuccess(`Memory "${id}" stored successfully with ${memory.fragments.length} fragments`);
+        }
+        
+        // Query memory
+        function queryMemory() {
+            const query = document.getElementById('queryInput').value.trim();
+            
+            if (!query) {
+                alert('Please enter a search query');
+                return;
+            }
+            
+            const results = memorySystem.query(query, 5);
+            stats.queries++;
+            updateStats();
+            
+            displayQueryResults(results, query);
+        }
+        
+        // Display query results
+        function displayQueryResults(results, query) {
+            const container = document.getElementById('queryResults');
+            container.innerHTML = '';
+            
+            if (results.length === 0) {
+                container.innerHTML = '<li>No memories found</li>';
+                return;
+            }
+            
+            results.forEach(result => {
+                const li = document.createElement('li');
+                const scorePercent = Math.round(result.score * 100);
+                
+                li.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong>${result.memory.id}</strong>
+                        <span class="badge ${scorePercent > 70 ? 'success' : 'warning'}">${scorePercent}% match</span>
+                    </div>
+                    <div style="margin: 8px 0; color: #666;">${result.memory.content}</div>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: ${scorePercent}%"></div>
+                    </div>
+                    <div style="font-size: 0.85em; color: #999;">
+                        Fragments: ${result.memory.fragments.length} | 
+                        Timestamp: ${new Date(result.memory.timestamp).toLocaleString()}
+                    </div>
+                `;
+                
+                container.appendChild(li);
+            });
+        }
+        
+        // Reconstruct memory
+        function reconstructMemory(percentage) {
+            const result = memorySystem.reconstruct(percentage);
+            stats.reconstructions++;
+            updateStats();
+            
+            displayReconstructionResults(result);
+        }
+        
+        // Display reconstruction results
+        function displayReconstructionResults(result) {
+            const container = document.getElementById('reconstructionResults');
+            
+            if (!result.success) {
+                container.innerHTML = `<div class="error-box">${result.error}</div>`;
+                return;
+            }
+            
+            const successCount = result.results.filter(r => r.success).length;
+            const avgAccuracy = result.results.reduce((sum, r) => sum + r.reconstructionAccuracy, 0) / result.results.length;
+            
+            document.getElementById('statAccuracy').textContent = Math.round(avgAccuracy * 100) + '%';
+            
+            let html = `
+                <div class="success-box">
+                    <strong>✅ Reconstruction Complete</strong><br>
+                    Using ${(result.fragmentPercentage * 100).toFixed(0)}% of fragments:
+                    ${successCount}/${result.results.length} memories successfully reconstructed
+                    (Average accuracy: ${(avgAccuracy * 100).toFixed(1)}%)
+                </div>
+                <ul class="results-list">
+            `;
+            
+            result.results.forEach(r => {
+                html += `
+                    <li style="border-left-color: ${r.success ? '#4CAF50' : '#f44336'}">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>${r.memoryId}</strong>
+                            <span class="badge ${r.success ? 'success' : 'warning'}">
+                                ${r.success ? 'Success' : 'Failed'}
+                            </span>
+                        </div>
+                        <div style="margin: 8px 0; color: #666;">${r.content}</div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${r.reconstructionAccuracy * 100}%"></div>
+                        </div>
+                        <div style="font-size: 0.85em; color: #999;">
+                            Fragments used: ${r.fragmentsUsed}/${r.totalFragments} |
+                            Accuracy: ${(r.reconstructionAccuracy * 100).toFixed(1)}%
+                        </div>
+                    </li>
+                `;
+            });
+            
+            html += '</ul>';
+            container.innerHTML = html;
+        }
+        
+        // Load sample data
+        function loadSampleData() {
+            const samples = [
+                { id: 'ai-agent-001', content: 'AI agents use tool systems to interact with the environment and execute tasks autonomously' },
+                { id: 'memory-arch', content: 'Memory systems in AI agents include short-term, long-term, and working memory components' },
+                { id: 'langchain-intro', content: 'LangChain is a framework for building LLM-powered applications with chains and agents' },
+                { id: 'vector-db', content: 'Vector databases enable semantic search by storing embeddings and performing similarity queries' },
+                { id: 'prompt-eng', content: 'Prompt engineering involves crafting effective instructions to guide AI model outputs' }
+            ];
+            
+            samples.forEach(sample => {
+                const memory = memorySystem.store(sample.id, sample.content);
+                const x = 100 + Math.random() * (canvas.offsetWidth - 200);
+                const y = 100 + Math.random() * (canvas.offsetHeight - 200);
+                visualMemories.push(new VisualMemory(memory, x, y));
+            });
+            
+            updateStats();
+            updateMemoryDisplay();
+            showSuccess(`Loaded ${samples.length} sample memories`);
+        }
+        
+        // Export memory
+        function exportMemory() {
+            const data = memorySystem.export();
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `holographic-memory-${Date.now()}.json`;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+        }
+        
+        // Import memory
+        function importMemory() {
+            document.getElementById('importFile').click();
+        }
+        
+        function handleImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    memorySystem.import(data);
+                    
+                    // Rebuild visualization
+                    visualMemories.length = 0;
+                    memorySystem.memories.forEach(memory => {
+                        const x = 100 + Math.random() * (canvas.offsetWidth - 200);
+                        const y = 100 + Math.random() * (canvas.offsetHeight - 200);
+                        visualMemories.push(new VisualMemory(memory, x, y));
+                    });
+                    
+                    updateStats();
+                    updateMemoryDisplay();
+                    showSuccess(`Imported ${memorySystem.memories.length} memories`);
+                } catch (error) {
+                    alert('Failed to import: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        // Reset system
+        function resetSystem() {
+            if (!confirm('Are you sure you want to reset the memory system? All data will be lost.')) {
+                return;
+            }
+            
+            memorySystem.memories.length = 0;
+            memorySystem.fragments.length = 0;
+            memorySystem.index.clear();
+            visualMemories.length = 0;
+            
+            stats = { queries: 0, reconstructions: 0 };
+            
+            updateStats();
+            updateMemoryDisplay();
+            document.getElementById('queryResults').innerHTML = '';
+            document.getElementById('reconstructionResults').innerHTML = '';
+            
+            showSuccess('Memory system reset successfully');
+        }
+        
+        // Clear results
+        function clearResults() {
+            document.getElementById('queryResults').innerHTML = '';
+            document.getElementById('queryInput').value = '';
+        }
+        
+        // Update stats display
+        function updateStats() {
+            const systemStats = memorySystem.getStats();
+            
+            document.getElementById('statMemories').textContent = systemStats.totalMemories;
+            document.getElementById('statFragments').textContent = systemStats.totalFragments;
+            document.getElementById('statQueries').textContent = stats.queries;
+        }
+        
+        // Update memory display
+        function updateMemoryDisplay() {
+            if (memorySystem.memories.length === 0) {
+                memoryDisplay.innerHTML = 'Memory fragments will appear here...';
+                return;
+            }
+            
+            let html = '';
+            memorySystem.memories.forEach(memory => {
+                html += `<div style="margin-bottom: 15px;">
+                    <strong style="color: #2196F3;">${memory.id}</strong>
+                    <div style="margin-top: 5px;">`;
+                
+                memory.fragments.forEach((f, i) => {
+                    html += `<span class="fragment" style="background: rgba(102, 126, 234, ${0.2 + i * 0.05});">
+                        Fragment ${i + 1}
+                    </span>`;
+                });
+                
+                html += `</div></div>`;
+            });
+            
+            memoryDisplay.innerHTML = html;
+        }
+        
+        // Show success message
+        function showSuccess(message) {
+            const display = document.getElementById('memoryDisplay');
+            const original = display.innerHTML;
+            
+            display.innerHTML = `<div class="success-box">${message}</div>`;
+            setTimeout(() => {
+                updateMemoryDisplay();
+            }, 2000);
+        }
+        
+        // Animation loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
+            
+            // Draw grid
+            ctx.strokeStyle = 'rgba(102, 126, 234, 0.1)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.offsetWidth; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.offsetHeight);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.offsetHeight; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.offsetWidth, y);
+                ctx.stroke();
+            }
+            
+            // Update and draw memories
+            visualMemories.forEach(memory => {
+                memory.update();
+                memory.draw();
+            });
+            
+            // Draw connections between memories
+            for (let i = 0; i < visualMemories.length; i++) {
+                for (let j = i + 1; j < visualMemories.length; j++) {
+                    const m1 = visualMemories[i];
+                    const m2 = visualMemories[j];
+                    const dx = m2.x - m1.x;
+                    const dy = m2.y - m1.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 300) {
+                        ctx.beginPath();
+                        ctx.moveTo(m1.x, m1.y);
+                        ctx.lineTo(m2.x, m2.y);
+                        ctx.strokeStyle = `rgba(102, 126, 234, ${1 - distance / 300})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Start animation
+        animate();
+        
+        // Load sample data on start
+        setTimeout(loadSampleData, 500);
+    </script>
+</body>
+</html>
