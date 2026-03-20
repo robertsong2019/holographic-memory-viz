@@ -2,6 +2,12 @@
 
 An interactive visualization of holographic memory systems for AI agents, inspired by [nuggets](https://github.com/NeoVertex1/nuggets) and consciousness research.
 
+## 📚 Documentation
+
+- **[API Reference](./API.md)** - Complete API documentation with algorithm details
+- **[Tutorial](./TUTORIAL.md)** - Learn holographic memory concepts step-by-step
+- **[Live Demo](./index-enhanced.html)** - Interactive visualization
+
 ## 🎯 What is Holographic Memory?
 
 Holographic memory is a revolutionary memory architecture where:
